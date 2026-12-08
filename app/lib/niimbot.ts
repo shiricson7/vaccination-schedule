@@ -133,7 +133,10 @@ export async function connectNiimbot(
     ? {
         model: meta.model,
         dpi: meta.dpi,
-        printheadPixels: meta.printheadPixels,
+        // 헤드 폭은 모델 표가 아니라 프린터가 알려 준 값을 쓴다 (niimbluelib 0.50부터).
+        // 알려 주지 않으면(0 포함) M2_H 값으로 둔다.
+        printheadPixels:
+          client.getPrinterInfo().printheadWidth || M2_H_PROFILE.printheadPixels,
         densityMin: meta.densityMin,
         densityMax: meta.densityMax,
         densityDefault: meta.densityDefault,
