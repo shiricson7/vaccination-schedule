@@ -7,7 +7,6 @@
 import {
   renderLabelCanvas,
   renderTextLabelCanvas,
-  rotateForLeftFeed,
   type TextAlign,
 } from "./labelCanvas";
 import { LABEL, type LabelPage } from "./labels";
@@ -66,7 +65,6 @@ export type PrinterProfile = {
   model: string;
   dpi: number;
   printheadPixels: number;
-  printDirection: "left" | "top";
   densityMin: number;
   densityMax: number;
   densityDefault: number;
@@ -74,17 +72,24 @@ export type PrinterProfile = {
   recognized: boolean;
 };
 
-/** 모델을 못 알아봤을 때(그리고 연결 전 미리보기에) 쓰는 M2_H 값: 300dpi, 헤드 567px = 48mm, 위쪽 급지 */
+/** 모델을 못 알아봤을 때(그리고 연결 전 미리보기에) 쓰는 M2_H 값: 300dpi, 헤드 567px = 48mm */
 export const M2_H_PROFILE: PrinterProfile = {
   model: "M2_H",
   dpi: 300,
   printheadPixels: 567,
-  printDirection: "top",
   densityMin: 1,
   densityMax: 5,
   densityDefault: 3,
   recognized: false,
 };
+
+/**
+ * 라벨을 가로로 눕혀 쓰므로(labels.ts) 캔버스의 세로 변(용지 폭 40mm)이 헤드 방향이다.
+ * niimbluelib의 "left"는 캔버스를 시계 방향으로 90° 돌려 보낸다: 캔버스 세로 → 헤드 방향,
+ * 캔버스 가로 → 급지 방향. 용지는 어느 모델에서든 폭이 헤드 방향으로 들어가므로
+ * 모델의 기본 인쇄 방향(printDirection)과는 상관없이 정해진다.
+ */
+const LABEL_ENCODE_DIRECTION = "left";
 
 export type NiimbotConnection = {
   client: SerialClient;
@@ -97,18 +102,16 @@ export type PrintJob = { canvas: HTMLCanvasElement; quantity: number };
 
 export type PrintProgress = { page: number; total: number; percent: number };
 
-/** 프린터 프로필에 맞는 캔버스 크기 (헤드 폭을 넘지 않는 라벨 폭 × 라벨 높이) */
+/**
+ * 프린터 프로필에 맞는 캔버스 크기: 라벨 가로 × 세로 (읽는 방향).
+ * 세로가 헤드 방향이라 헤드 폭을 넘지 않게 한다 (M2_H는 48mm라 40mm 용지가 다 들어간다).
+ */
 export function canvasSizeFor(profile: PrinterProfile) {
-  const dpi = profile.dpi;
+  const px = (mm: number) => Math.round((mm / 25.4) * profile.dpi);
   return {
-    dpi,
-    widthPx: Math.min(
-      profile.printheadPixels,
-      Math.round((LABEL.widthMm / 25.4) * dpi),
-    ),
-    heightPx: Math.round((LABEL.heightMm / 25.4) * dpi),
-    labelWidthMm: LABEL.widthMm,
-    labelHeightMm: LABEL.heightMm,
+    dpi: profile.dpi,
+    widthPx: px(LABEL.widthMm),
+    heightPx: Math.min(profile.printheadPixels, px(LABEL.heightMm)),
   };
 }
 
@@ -131,7 +134,6 @@ export async function connectNiimbot(
         model: meta.model,
         dpi: meta.dpi,
         printheadPixels: meta.printheadPixels,
-        printDirection: meta.printDirection,
         densityMin: meta.densityMin,
         densityMax: meta.densityMax,
         densityDefault: meta.densityDefault,
@@ -188,14 +190,10 @@ export async function printJobs(
     await task.printInit();
     for (const job of jobs) {
       report(done + 1, 0);
-      const canvas =
-        profile.printDirection === "left"
-          ? rotateForLeftFeed(job.canvas)
-          : job.canvas;
       const encoded = lib.ImageEncoder.encodeCanvas(
-        canvas,
+        job.canvas,
         lib.PageColorType.SingleColor,
-        profile.printDirection,
+        LABEL_ENCODE_DIRECTION,
       );
       await task.printPage(encoded, job.quantity);
       await task.waitForPageFinished();

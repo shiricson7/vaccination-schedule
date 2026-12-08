@@ -1,13 +1,23 @@
 import { sortVaccines } from "./vaccines";
 
-/** 라벨 규격 (mm) */
-export const LABEL = { widthMm: 50, heightMm: 30 } as const;
+/**
+ * 용지: NIIMBOT 40x60 라벨. 폭 40mm가 헤드 방향, 길이 60mm가 급지 방향이다.
+ * 라벨은 가로로 눕혀 쓰므로 글자를 읽는 방향으로는 가로 60 × 세로 40mm이고,
+ * 프린터로 보낼 때 90° 돌린다 (niimbot.ts의 LABEL_ENCODE_DIRECTION).
+ */
+export const PAPER = { widthMm: 40, lengthMm: 60 } as const;
+
+/** 라벨 규격 (mm, 글자를 읽는 방향 기준). 세로 변이 용지 폭(헤드 방향)이다. */
+export const LABEL = { widthMm: PAPER.lengthMm, heightMm: PAPER.widthMm } as const;
+
+/** 화면에 보여 줄 용지 이름. 상자에 적힌 NIIMBOT 표기(폭 × 길이)를 따른다. */
+export const PAPER_NAME = `${PAPER.widthMm} × ${PAPER.lengthMm} mm`;
 
 /** CSS 기준 1mm = 96/25.4 px. 화면과 인쇄 모두 같은 값을 쓴다. */
 export const MM_TO_PX = 96 / 25.4;
 
 /** 측정값이 아직 없을 때(첫 렌더) 라벨 한 장에 담는 항목 수 */
-export const FALLBACK_ITEMS_PER_LABEL = 4;
+export const FALLBACK_ITEMS_PER_LABEL = 5;
 
 /** 화면 측정과 인쇄 레이아웃 사이의 미세한 오차를 흡수하는 여유 (px) */
 const SAFETY_PX = 2;
