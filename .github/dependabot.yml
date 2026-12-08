@@ -1,0 +1,35 @@
+# 의존성 자동 업데이트 (Dependabot)
+# 매주 월요일 아침에 새 버전을 확인해 PR을 연다. PR마다 Vercel 미리보기 빌드가 돌므로
+# 빌드가 통과하는지 확인하고 머지한다.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Seoul"
+    groups:
+      # 마이너·패치 업데이트는 한 PR로 묶는다. 프린터 라이브러리는 빼서 따로 받는다
+      # (0.x 버전이라 마이너 업데이트에도 API가 바뀔 수 있고, 실제 프린터로 시험 출력이 필요하다).
+      dependencies:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "@mmote/niimbluelib"
+        update-types:
+          - "minor"
+          - "patch"
+      # Next.js 메이저 업데이트는 짝인 ESLint 설정과 함께 올린다.
+      nextjs-major:
+        patterns:
+          - "next"
+          - "eslint-config-next"
+        update-types:
+          - "major"
+    ignore:
+      # Node.js 런타임 버전에 맞춰 직접 올리므로 메이저 업데이트는 받지 않는다.
+      - dependency-name: "@types/node"
+        update-types:
+          - "version-update:semver-major"

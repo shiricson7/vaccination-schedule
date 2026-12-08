@@ -115,3 +115,16 @@ app/
 
 Next.js 16 (App Router, Turbopack) · React 19 · Tailwind CSS 4 · TypeScript 6 ·
 lucide-react · IBM Plex (next/font/google로 자체 호스팅) · @mmote/niimbluelib
+
+## 의존성 업데이트
+
+[Dependabot](.github/dependabot.yml)이 매주 월요일 아침 새 버전을 확인해 PR을 엽니다.
+PR마다 Vercel 미리보기 빌드가 돌므로 빌드가 통과하면 머지합니다.
+
+- 마이너·패치 업데이트는 PR 하나로 묶여 옵니다.
+- `@mmote/niimbluelib`(프린터 라이브러리)는 따로 옵니다. 0.x 버전이라 마이너 업데이트에도 API가
+  바뀔 수 있으니, 미리보기 주소에서 실제 프린터로 시험 출력해 본 뒤 머지합니다.
+- TypeScript는 6.x입니다. 7.0은 ESLint 도구(`typescript-eslint`, `eslint-config-next`)가 아직
+  지원하지 않으므로, 7.x 업데이트 PR이 오면 빌드와 `npm run lint`가 통과하는지 확인한 뒤 머지합니다.
+- `@types/node`는 메이저 업데이트를 자동으로 받지 않습니다. Node.js 런타임(Vercel 설정은 22.x)을
+  올릴 때 함께 맞춥니다.
