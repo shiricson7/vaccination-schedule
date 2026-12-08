@@ -19,7 +19,7 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: `예방접종 안내 라벨 · ${CLINIC_NAME}`,
-  description: "접종 예정일별 예방접종 안내를 50×30mm 라벨로 출력합니다.",
+  description: "접종 예정일별 예방접종 안내를 40×60mm 라벨로 출력합니다.",
 };
 
 export const viewport: Viewport = {

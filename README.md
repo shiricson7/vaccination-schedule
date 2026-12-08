@@ -1,6 +1,7 @@
 # 예방접종 안내 라벨
 
-NIIMBOT 라벨 프린터(M2_H)로 50 × 30 mm 라벨을 바로 출력하는 신익순 소아과용 도구입니다.
+NIIMBOT 라벨 프린터(M2_H)로 40 × 60 mm 라벨을 바로 출력하는 신익순 소아과용 도구입니다.
+라벨은 가로로 눕혀(가로 60 × 세로 40 mm) 쓰고, 프린터로 보낼 때 90° 돌려 찍습니다.
 
 - **접종 안내**: 접종 예정일을 추가하고 그날 이후에 맞을 백신을 고르면 안내 라벨이
   만들어집니다. 한 날짜에 백신이 많으면 라벨이 자동으로 여러 장(1/2, 2/2 …)으로 나뉩니다.
@@ -46,8 +47,9 @@ npm run dev
 - Claude 앱의 미리보기 창 같은 임베디드 브라우저에서는 포트 선택 창이 열리지 않아 연결할 수
   없습니다. 앱이 이를 감지해 안내하며, Chrome/Edge에서 직접 열어야 합니다.
 - 정품 NIIMBOT 라벨(RFID)이 아니면 프린터가 거부할 수 있습니다.
-- M2_H 기준 300dpi, 인쇄폭 48mm, 위쪽 급지. 다른 모델은 라이브러리의 모델 정보를 따르고,
-  못 알아보면 M2_H 값으로 출력합니다.
+- M2_H 기준 300dpi, 인쇄폭 48mm. 용지 폭 40mm가 헤드 방향으로 들어가므로 라벨 비트맵을
+  시계 방향으로 90° 돌려 보냅니다(niimbluelib의 `"left"` 인코딩). 다른 모델은 라이브러리의
+  모델 정보(dpi, 헤드 폭)를 따르고, 못 알아보면 M2_H 값으로 출력합니다.
 - 프로토콜은 오픈소스 [`@mmote/niimbluelib`](https://www.npmjs.com/package/@mmote/niimbluelib)
   (NIIMBOT 비공식 구현)을 쓰며, 버튼을 눌렀을 때만 내려받습니다.
 
@@ -65,10 +67,12 @@ npm run dev
 
 ## 라벨 규격 바꾸기
 
-라벨 규격은 `app/lib/labels.ts`의 `LABEL`(mm)과 `app/globals.css`의 `.label`
-(`--label-w` / `--label-h`)에 있습니다. 병원 이름과 기본 백신 목록은
-`app/lib/vaccines.ts`에 있습니다. 프린터로 보내는 비트맵은 `app/lib/labelCanvas.ts`가
-같은 mm/pt 규칙으로 그립니다.
+용지 규격은 `app/lib/labels.ts`의 `PAPER`(폭 × 길이, mm)이고, 글자를 읽는 방향의
+라벨 크기 `LABEL`(가로 × 세로)은 여기서 나옵니다. 화면 레이아웃은 `app/globals.css`의
+`.label`(`--label-w` / `--label-h`, 여백·글자 크기)에 있고, 프린터로 보내는 비트맵은
+`app/lib/labelCanvas.ts`가 같은 mm/pt 값으로 그리므로 두 곳을 함께 고칩니다. 라벨을
+눕혀 쓰는 방향은 `LABEL`과 `app/lib/niimbot.ts`의 `LABEL_ENCODE_DIRECTION`·`canvasSizeFor`가
+함께 정합니다. 병원 이름과 기본 백신 목록은 `app/lib/vaccines.ts`에 있습니다.
 
 ## 구조
 

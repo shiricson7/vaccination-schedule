@@ -3,17 +3,16 @@ import type { LabelPage } from "./labels";
 import { CLINIC_NAME } from "./vaccines";
 
 /**
- * 라벨을 프린터 비트맵(캔버스)으로 그린다.
+ * 라벨을 프린터 비트맵(캔버스)으로 그린다. 캔버스는 글자를 읽는 방향(가로 60 × 세로 40mm)
+ * 그대로 그리고, 프린터로 보낼 때 niimbot.ts가 90° 돌린다.
  * 접종 안내 라벨은 globals.css의 .label 레이아웃(여백·글자 크기·체크박스)을 mm/pt 단위 그대로 옮겼고,
  * 텍스트 라벨은 문구가 한 장에 들어가도록 글자 크기를 자동으로 고른다.
  */
 export type LabelCanvasOptions = {
   dpi: number;
-  /** 가로 픽셀 수. 헤드 폭이 라벨보다 좁으면 그만큼 좌우 여백을 줄여 그린다. */
   widthPx: number;
+  /** 세로 픽셀 수. 세로 변이 헤드 방향이라 헤드 폭을 넘지 않게 잘릴 수 있다 (niimbot.ts). */
   heightPx: number;
-  labelWidthMm: number;
-  labelHeightMm: number;
   /** canvas font에 쓸 글꼴 목록 (예: '"IBM Plex Sans KR", sans-serif') */
   fontFamily: string;
 };
@@ -37,7 +36,7 @@ export type TextLabelResult = {
 /** 이 밝기보다 어두우면 검정으로 찍는다 (안티앨리어싱 가장자리 정리) */
 const BLACK_THRESHOLD = 150;
 /** 텍스트 라벨에서 시도하는 글자 크기 (큰 것부터) */
-const TEXT_SIZES_PT = [28, 26, 24, 22, 20, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8];
+const TEXT_SIZES_PT = [32, 30, 28, 26, 24, 22, 20, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8];
 const TEXT_LINE_HEIGHT = 1.3;
 /** 이 크기 이상에서 줄이 안 꺾이면 그 크기를 우선 쓴다 */
 const NO_WRAP_MIN_PT = 10;
@@ -49,7 +48,7 @@ type LabelContext = {
   h: number;
   mm: (v: number) => number;
   pt: (v: number) => number;
-  /** 좌우 여백 (인쇄 가능 폭이 라벨보다 좁은 만큼 줄어든다) */
+  /** 좌우 여백 */
   padX: number;
   font: (weight: number, sizePx: number) => void;
   text: (s: string, x: number, yMid: number, align?: CanvasTextAlign) => void;
@@ -73,10 +72,6 @@ function createLabelContext(o: LabelCanvasOptions): LabelContext {
   ctx.strokeStyle = "#000";
   ctx.textBaseline = "middle";
 
-  // 인쇄 가능 폭이 라벨 폭보다 좁은 만큼(M2_H: 50mm 중 48mm) 좌우 여백을 줄인다.
-  const edgeLoss = Math.max(0, (mm(o.labelWidthMm) - w) / 2);
-  const padX = Math.max(mm(0.8), mm(2.2) - edgeLoss);
-
   return {
     canvas,
     ctx,
@@ -84,7 +79,7 @@ function createLabelContext(o: LabelCanvasOptions): LabelContext {
     h,
     mm,
     pt,
-    padX,
+    padX: mm(2.6),
     font: (weight, sizePx) => {
       ctx.font = `${weight} ${sizePx}px ${o.fontFamily}`;
     },
@@ -101,13 +96,13 @@ export function renderLabelCanvas(
   o: LabelCanvasOptions,
 ): HTMLCanvasElement {
   const { canvas, ctx, w, h, mm, pt, padX, font, text } = createLabelContext(o);
-  const padTop = mm(2);
-  const padBottom = mm(1.5);
+  const padTop = mm(2.4);
+  const padBottom = mm(1.8);
   const contentW = w - padX * 2;
   let y = padTop;
 
   // 머리글: 병원 이름 · 안내 / 페이지 번호
-  const headSize = pt(6);
+  const headSize = pt(7);
   const headLH = headSize * 1.2;
   font(500, headSize);
   text(`${CLINIC_NAME} · 예방접종 안내`, padX, y + headLH / 2);
@@ -118,26 +113,26 @@ export function renderLabelCanvas(
   y += headLH;
 
   // 날짜
-  y += mm(0.3);
-  const dateSize = pt(10);
+  y += mm(0.35);
+  const dateSize = pt(12);
   const dateLH = dateSize * 1.2;
   font(700, dateSize);
   text(`${formatLabelDate(page.date)} 이후 접종`, padX, y + dateLH / 2);
   y += dateLH;
 
   // 구분선
-  y += mm(0.8);
-  ctx.fillRect(padX, y, contentW, mm(0.25));
-  y += mm(0.25) + mm(0.9);
+  y += mm(1);
+  ctx.fillRect(padX, y, contentW, mm(0.3));
+  y += mm(0.3) + mm(1.1);
 
   // 항목: 체크박스 + 백신 이름
-  const itemSize = pt(8);
+  const itemSize = pt(9.5);
   const itemLH = itemSize * 1.3;
-  const gap = mm(0.5);
-  const box = mm(1.9);
-  const boxGap = mm(1);
-  const boxTop = mm(0.75);
-  const stroke = mm(0.25);
+  const gap = mm(0.6);
+  const box = mm(2.25);
+  const boxGap = mm(1.2);
+  const boxTop = mm(0.9);
+  const stroke = mm(0.3);
   const textX = padX + box + boxGap;
   const textW = contentW - box - boxGap;
   const bottom = h - padBottom;
@@ -151,7 +146,7 @@ export function renderLabelCanvas(
 
     ctx.lineWidth = stroke;
     ctx.beginPath();
-    ctx.roundRect(padX + stroke / 2, y + boxTop + stroke / 2, box - stroke, box - stroke, mm(0.3));
+    ctx.roundRect(padX + stroke / 2, y + boxTop + stroke / 2, box - stroke, box - stroke, mm(0.35));
     ctx.stroke();
 
     lines.forEach((line, i) => text(line, textX, y + itemLH * i + itemLH / 2));
@@ -213,24 +208,6 @@ export function renderTextLabelCanvas(o: TextLabelOptions): TextLabelResult {
 
   threshold(ctx, w, h);
   return { canvas, fontPt: chosen.sizePt, lines: lines.length, overflow };
-}
-
-/**
- * 급지 방향이 "left"인 모델용: 라벨을 90° 돌려 가로(폭)가 급지 방향이 되게 한다.
- * (M2_H는 "top"이라 쓰지 않지만 다른 모델을 위해 둔다)
- */
-export function rotateForLeftFeed(source: HTMLCanvasElement): HTMLCanvasElement {
-  const rotated = document.createElement("canvas");
-  rotated.width = source.height;
-  rotated.height = source.width;
-  const ctx = rotated.getContext("2d");
-  if (!ctx) throw new Error("캔버스를 만들 수 없습니다.");
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, rotated.width, rotated.height);
-  ctx.translate(0, rotated.height);
-  ctx.rotate(-Math.PI / 2);
-  ctx.drawImage(source, 0, 0);
-  return rotated;
 }
 
 /** 공백 우선, 안 되면 글자 단위로 줄을 나눈다 (CSS overflow-wrap: anywhere 와 비슷하게) */

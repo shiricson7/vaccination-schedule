@@ -8,7 +8,7 @@ type Props = {
   style?: CSSProperties;
 };
 
-/** 50×30mm 라벨 한 장. 미리보기와 인쇄가 같은 마크업을 쓴다. */
+/** 접종 안내 라벨 한 장 (가로 60 × 세로 40mm). 프린터 비트맵은 labelCanvas.ts가 같은 규칙으로 그린다. */
 export function Label({ page, style }: Props) {
   return (
     <div className="label" style={style}>

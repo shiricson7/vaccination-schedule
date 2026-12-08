@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { UseNiimbot } from "../hooks/useNiimbot";
+import { PAPER_NAME } from "../lib/labels";
 import { NiimbotPanel } from "./NiimbotPanel";
 
 type Props = {
@@ -21,7 +22,7 @@ export function LabelTray({ count, children, niimbot, onPrint, onConnect }: Prop
       <div className="flex items-baseline justify-between gap-3 px-4 pt-4">
         <h2 className="eyebrow">프린터 트레이</h2>
         <span className="font-mono text-xs text-ink-muted tabular-nums">
-          50 × 30 mm · {count}장
+          {PAPER_NAME} · {count}장
         </span>
       </div>
 

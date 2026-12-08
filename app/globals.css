@@ -124,17 +124,18 @@
 }
 
 /* ───────────────────────────────────────────────────────────────
-   라벨 (50 × 30 mm)
-   미리보기·측정·인쇄가 모두 같은 규칙을 쓴다. 항상 흰 바탕에 검정 글씨.
+   라벨 (가로 60 × 세로 40 mm — NIIMBOT 40×60 용지를 눕혀 씀)
+   미리보기·측정이 이 규칙을 쓰고, 프린터 비트맵(app/lib/labelCanvas.ts)도
+   같은 값으로 그린다. 고칠 때는 두 곳을 함께 고친다. 항상 흰 바탕에 검정 글씨.
    단위는 mm/pt — 화면과 인쇄에서 동일한 절대 단위.
    ─────────────────────────────────────────────────────────────── */
 .label {
-  --label-w: 50mm;
-  --label-h: 30mm;
+  --label-w: 60mm;
+  --label-h: 40mm;
   box-sizing: border-box;
   width: var(--label-w);
   height: var(--label-h);
-  padding: 2mm 2.2mm 1.5mm;
+  padding: 2.4mm 2.6mm 1.8mm;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -151,8 +152,8 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 1.5mm;
-  font-size: 6pt;
+  gap: 1.8mm;
+  font-size: 7pt;
   line-height: 1.2;
   font-weight: 500;
   color: #222;
@@ -165,8 +166,8 @@
 }
 
 .label-date {
-  margin-top: 0.3mm;
-  font-size: 10pt;
+  margin-top: 0.35mm;
+  font-size: 12pt;
   line-height: 1.2;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -176,8 +177,8 @@
 .label-rule {
   flex: none;
   height: 0;
-  border-top: 0.25mm solid #000;
-  margin: 0.8mm 0 0.9mm;
+  border-top: 0.3mm solid #000;
+  margin: 1mm 0 1.1mm;
 }
 
 .label-body {
@@ -188,15 +189,15 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  row-gap: 0.5mm;
+  row-gap: 0.6mm;
   overflow: hidden;
 }
 
 .label-item {
   display: flex;
   align-items: flex-start;
-  column-gap: 1mm;
-  font-size: 8pt;
+  column-gap: 1.2mm;
+  font-size: 9.5pt;
   line-height: 1.3;
   font-weight: 500;
   overflow-wrap: anywhere;
@@ -207,11 +208,11 @@
   content: "";
   flex: none;
   box-sizing: border-box;
-  width: 1.9mm;
-  height: 1.9mm;
-  margin-top: 0.75mm;
-  border: 0.25mm solid #000;
-  border-radius: 0.3mm;
+  width: 2.25mm;
+  height: 2.25mm;
+  margin-top: 0.9mm;
+  border: 0.3mm solid #000;
+  border-radius: 0.35mm;
 }
 
 /* 측정 전용 라벨: 화면 밖에 두되 레이아웃은 계산되게 */

@@ -4,6 +4,7 @@ import { AlignCenter, AlignLeft, Minus, Plus } from "lucide-react";
 import type { TextLabelRender } from "../hooks/useTextLabelRender";
 import { cx } from "../lib/cx";
 import type { TextAlign } from "../lib/labelCanvas";
+import { PAPER_NAME } from "../lib/labels";
 
 const MAX_COPIES = 99;
 
@@ -144,7 +145,7 @@ export function TextEditor({
         </p>
       ) : (
         <p className="mt-3 text-xs text-ink-muted">
-          50 × 30 mm 라벨 한 장에 맞춰 글자 크기를 자동으로 고릅니다. 문구가 길수록 작아집니다.
+          {PAPER_NAME} 라벨 한 장에 맞춰 글자 크기를 자동으로 고릅니다. 문구가 길수록 작아집니다.
         </p>
       )}
     </section>
